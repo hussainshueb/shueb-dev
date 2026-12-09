@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHUEB.DEV — Hussain Muhammad Shueb</title>
+<meta name="claude:search" content="Personal portfolio website of a computer science student, coder, photographer and singer. Visitors explore an animated universe with three orbiting worlds — coding projects, a photography gallery with lightbox, and a music player with covers — plus a journey timeline and contact section. The owner can log in to upload photos, songs and project updates.">
+<meta name="description" content="Hussain Muhammad Shueb — Computer Science student in Birmingham. Code, photography and music.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: night-time, personal, playful but polished — a young maker's own universe
+   IDEA: a small solar system — Shueb at the centre, three worlds (Code, Photo, Music) in orbit
+   PICTURE: the live orbit system in the hero; every world is clickable and opens its section
+   COLOUR and TYPE: deep sea-black night, moon-white ink, coral for code, sky-cyan for photo, moon-gold for music; Unbounded + Inter
+   LAYOUT: full-bleed night bands, 1240px content, cards that stack to one column under 600px */
+:root{color-scheme:dark;--bg:#070d10;--bg2:#0c161a;--card:#0f1c21;--line:rgba(233,239,233,.11);--ink:#e9efe9;--mute:#94a6a4;--code:#ff6b4a;--photo:#7fd6e0;--music:#f1d79a;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,50px);font-weight:700}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(56px,8vw,112px) max(5vw,16px);position:relative}
+.lead{color:var(--mute);max-width:60ch;font-size:17px;margin:14px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-decoration:none;font-weight:600;transition:transform .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--photo);outline-offset:3px}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
+.owner-only{display:none!important}body.admin .owner-only{display:inline-flex!important}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(7,13,16,.82);backdrop-filter:blur(14px);border-color:var(--line)}
+.logo{font:800 18px Unbounded,sans-serif;text-decoration:none;letter-spacing:.02em}.logo b{color:var(--code)}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 auto;padding:0}
+.nav ul a{display:block;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--mute);font-size:15px}
+.nav ul a.on,.nav ul a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.navr{display:flex;gap:8px;margin-left:auto}.menu{display:none}
+.kbd{font:600 12px 'JetBrains Mono',monospace;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--mute)}
+@media(max-width:900px){.nav ul{position:fixed;inset:64px 12px auto;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:none}.nav ul.open{display:flex}.nav ul a{padding:12px 16px;font-size:17px}.menu{display:inline-flex}.navr .term-btn span{display:none}}
+</style>
+<nav class="nav" id="nav">
+  <a class="logo" href="#top">SHUEB<b>.</b>DEV</a>
+  <ul id="navlinks">
+    <li><a href="#worlds">Worlds</a></li>
+    <li><a href="#code">Code</a></li>
+    <li><a href="#photography">Photography</a></li>
+    <li><a href="#music">Music</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="navr">
+    <button class="btn term-btn" id="termBtn" aria-label="Open terminal"><svg class="i" viewBox="0 0 24 24"><path d="m4 17 6-5-6-5M12 19h8"/></svg><span>Terminal</span> <span class="kbd">/</span></button>
+    <button class="btn menu" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<style>
+.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,60px);padding:110px max(5vw,16px) 60px;position:relative;overflow:hidden;
+  background:radial-gradient(900px 600px at 80% 30%,rgba(127,214,224,.10),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(255,107,74,.10),transparent 60%),var(--bg)}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero>*{position:relative}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(7,13,16,.6)}
+.dot{width:8px;height:8px;border-radius:50%;background:#5be38a;box-shadow:0 0 0 0 rgba(91,227,138,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(91,227,138,0)}100%{box-shadow:0 0 0 0 rgba(91,227,138,0)}}
+.hero h1{font-size:clamp(44px,7.4vw,104px);font-weight:800;margin:22px 0 0;letter-spacing:-.02em}
+.hero h1 span{display:block}.hero h1 .thin{font-weight:500;font-size:.42em;color:var(--mute);letter-spacing:0;margin-bottom:.2em}
+.roles{font:600 clamp(18px,2.2vw,24px) 'JetBrains Mono',monospace;margin:20px 0 0;min-height:1.5em}
+.roles .cur{display:inline-block;width:.55em;height:1.05em;background:var(--code);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero .lead{margin-top:14px}
+.socrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.socrow:empty{display:none}
+.sico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);transition:transform .2s,background .2s,color .2s}
+.sico:hover{transform:translateY(-3px);background:var(--c,var(--ink));color:#fff;border-color:transparent}
+.sico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.orbit{aspect-ratio:1;width:min(100%,560px);margin-inline:auto;position:relative}
+.ring{position:absolute;border:1px dashed rgba(233,239,233,.16);border-radius:50%;inset:var(--in);animation:spin var(--t) linear var(--d,0s) infinite}
+.orbit:hover .ring,.orbit:hover .planet{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.planet{position:absolute;top:calc(50% - var(--s)/2);left:calc(-1 * var(--s)/2);width:var(--s);height:var(--s);border-radius:50%;border:0;cursor:pointer;animation:spin var(--t) linear var(--d,0s) infinite reverse;
+  background:radial-gradient(circle at 32% 30%,#fff8 0,transparent 26%),radial-gradient(circle at 40% 40%,var(--c),color-mix(in srgb,var(--c) 30%,#000) 78%);box-shadow:0 0 40px color-mix(in srgb,var(--c) 45%,transparent),inset -8px -10px 18px rgba(0,0,0,.45);transition:filter .2s}
+.planet:hover{filter:brightness(1.2)}
+.planet b{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:600 13px Inter;white-space:nowrap;color:var(--ink);background:rgba(7,13,16,.75);padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.planet svg{width:44%;height:44%;stroke:#0b1114;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.core{position:absolute;inset:36%;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 35% 30%,#fff 0,#f3e6c4 18%,#c9a96a 55%,#5c4521 100%);box-shadow:0 0 80px rgba(241,215,154,.35),0 0 160px rgba(241,215,154,.15);color:#2a1e08;font:800 clamp(16px,2.4vw,26px) Unbounded}
+.core small{display:block;font:600 11px Inter;opacity:.7;letter-spacing:.04em}
+.scrollhint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.scrollhint i{width:22px;height:34px;border:1.5px solid var(--mute);border-radius:12px;position:relative}.scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;background:var(--ink);border-radius:2px;animation:wheel 1.6s infinite}
+@keyframes wheel{to{transform:translateY(10px);opacity:0}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:96px;text-align:left}.orbit{width:min(92vw,420px);order:2}.scrollhint{display:none}}
+</style>
+<header class="hero" id="top">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div>
+    <span class="status"><span class="dot"></span><span id="clock">Birmingham, UK</span></span>
+    <h1><span class="thin">Hi, I'm</span><span>Hussain</span><span>Muhammad Shueb</span></h1>
+    <p class="roles" aria-live="polite"><span id="role">Coder</span><span class="cur"></span></p>
+    <p class="lead">Computer Science student at University College Birmingham. I build apps and tools, shoot photos, and sing Bangla and Hindi songs — this is my little universe.</p>
+    <div class="cta">
+      <a class="btn pri" href="#worlds">Explore my universe</a>
+      <a class="btn" href="#contact">Contact me</a>
+    </div>
+    <div class="socrow" id="heroSoc" aria-label="Social media"></div>
+  </div>
+  <div class="orbit" id="orbit" aria-label="Three worlds orbiting">
+    <div class="ring" style="--in:22%;--t:26s"><button class="planet" style="--s:62px;--c:var(--code);--t:26s" data-go="code" aria-label="Go to Code"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg><b>Code</b></button></div>
+    <div class="ring" style="--in:10%;--t:38s;--d:-12.7s"><button class="planet" style="--s:70px;--c:var(--photo);--t:38s;--d:-12.7s" data-go="photography" aria-label="Go to Photography"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Photography</b></button></div>
+    <div class="ring" style="--in:0%;--t:52s;--d:-34.7s"><button class="planet" style="--s:66px;--c:var(--music);--t:52s;--d:-34.7s" data-go="music" aria-label="Go to Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><b>Music</b></button></div>
+    <div class="core"><div>HMS<small>SHUEB.DEV</small></div></div>
+  </div>
+  <div class="scrollhint"><i></i>Scroll</div>
+</header>
+
+<!-- ============ WORLDS ============ -->
+<style>
+.worlds{background:var(--bg2)}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.world{position:relative;border-radius:22px;padding:28px;min-height:320px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(180deg,transparent 30%,rgba(7,13,16,.9)),radial-gradient(120% 90% at 80% 0%,color-mix(in srgb,var(--c) 38%,transparent),transparent 70%),var(--card);transform-style:preserve-3d;transition:transform .25s,border-color .25s}
+.world:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.world .big{position:absolute;top:22px;right:22px;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.world .big svg{width:40px;height:40px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.world h3{font-size:26px}.world p{color:var(--mute);margin:10px 0 18px}
+.world .count{font-weight:600;color:var(--c);display:flex;align-items:center;gap:8px}
+@media(max-width:860px){.wgrid{grid-template-columns:1fr}.world{min-height:240px}}
+</style>
+<section class="band worlds" id="worlds">
+  <div class="wrap">
+    <h2 class="reveal">Three worlds, one person.</h2>
+    <p class="lead reveal">The logic of code, the eye of a camera, and the voice of a singer. Pick a world.</p>
+    <div class="wgrid">
+      <a class="world reveal" href="#code" style="--c:var(--code)"><span class="big"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span><h3>Code</h3><p>Apps, bots, servers and tools I'm building — with live status updates.</p><span class="count" id="cProjects">Projects →</span></a>
+      <a class="world reveal" href="#photography" style="--c:var(--photo)"><span class="big"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h3>Photography</h3><p>Light, people and places, framed through my own lens.</p><span class="count" id="cPhotos">Gallery →</span></a>
+      <a class="world reveal" href="#music" style="--c:var(--music)"><span class="big"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><h3>Music</h3><p>My own Bangla and Hindi covers, plus the songs I code to.</p><span class="count" id="cTracks">Listen →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CODE ============ -->
+<style>
+.code{background:linear-gradient(180deg,var(--bg),#0a1114)}
+.sechead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px}
+.tag{display:inline-block;font-weight:600;font-size:14px;color:var(--c);margin-bottom:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 22px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.proj{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;transition:transform .2s,border-color .2s;position:relative}
+.proj:hover{transform:translateY(-4px);border-color:rgba(255,107,74,.45)}
+.proj h3{font-size:20px;font-weight:700;padding-right:90px}
+.proj p{margin:0;color:var(--mute)}
+.badge{position:absolute;top:20px;right:20px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--b) 18%,transparent);color:var(--b)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--b)}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--code),var(--music));border-radius:6px}
+.barrow{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+.upd{border-left:2px solid var(--code);padding:4px 0 4px 12px;font-size:15px}
+.upd small{display:block;color:var(--mute);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font:500 12px 'JetBrains Mono',monospace;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--mute)}
+.plinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.plinks a,.plinks button{font-size:14px;min-height:36px;padding:0 14px}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:40px 24px;text-align:center;color:var(--mute);grid-column:1/-1}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.stack{margin-top:64px}.stack h3{font-size:22px;margin-bottom:18px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:default}
+.sk b{display:block;font-size:16px}.sk span{font-size:13px;color:var(--mute)}
+.sk .lv{display:flex;gap:4px;margin-top:10px}.sk .lv i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.08)}.sk .lv i.f{background:var(--code)}
+</style>
+<section class="band code" id="code" style="--c:var(--code)">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="tag">World 01 · Code</span><h2 class="reveal">The Laboratory</h2><p class="lead reveal">What I'm building right now — every card shows its latest update.</p></div>
+      <button class="btn owner-only" data-add="project"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add project</button>
+    </div>
+    <div class="filters" id="pFilters" role="group" aria-label="Filter projects"></div>
+    <div class="pgrid" id="projects"></div>
+    <div class="stack">
+      <h3>Tech I use</h3>
+      <div class="sgrid" id="stack"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PHOTOGRAPHY ============ -->
+<style>
+.photo{background:#05090b}
+.masonry{columns:3 300px;column-gap:14px;margin-top:6px}
+.ph{break-inside:avoid;margin:0 0 14px;position:relative;border-radius:14px;overflow:hidden;cursor:zoom-in;background:var(--card);display:block;width:100%;border:0;padding:0;text-align:left}
+.ph img,.ph .fake{display:block;width:100%;height:auto;transition:transform .6s}
+.ph:hover img,.ph:hover .fake{transform:scale(1.04)}
+.ph figcaption{position:absolute;inset:auto 0 0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.78));opacity:0;transform:translateY(8px);transition:.3s}
+.ph:hover figcaption,.ph:focus-visible figcaption{opacity:1;transform:none}
+.ph figcaption b{display:block}.ph figcaption small{color:#cfd8d6}
+.ph .tools{position:absolute;top:10px;right:10px;gap:6px;z-index:2}
+.ibtn{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(7,13,16,.75);cursor:pointer;color:var(--ink)}
+.ibtn:hover{background:var(--ink);color:var(--bg)}
+.fake{aspect-ratio:var(--ar);background:var(--g)}
+.sample{font-size:13px;color:var(--mute);margin:0 0 12px}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(3,6,8,.95);display:none;grid-template-rows:1fr auto;padding:20px}
+.lb.open{display:grid}
+.lb .stage{display:grid;place-items:center;min-height:0}
+.lb img,.lb .fake{max-width:100%;max-height:calc(100svh - 150px);border-radius:10px;object-fit:contain}
+.lb .fake{width:min(80vw,900px)}
+.lb .cap{text-align:center;padding:14px}.lb .cap small{color:var(--mute)}
+.lb .x,.lb .pv,.lb .nx{position:absolute;width:48px;height:48px}.lb .x{top:16px;right:16px}.lb .pv{left:16px;top:50%}.lb .nx{right:16px;top:50%}
+</style>
+<section class="band photo" id="photography" style="--c:var(--photo)">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="tag">World 02 · Photography</span><h2 class="reveal">The Darkroom</h2><p class="lead reveal">Frames captured through my lens. Tap any photo to see it full screen.</p></div>
+      <button class="btn owner-only" data-add="photo"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Upload photos</button>
+    </div>
+    <div class="filters" id="phFilters" role="group" aria-label="Filter photos"></div>
+    <p class="sample" id="phSample" hidden>Sample frames — your own photos replace these as soon as you upload.</p>
+    <div class="masonry" id="photos"></div>
+  </div>
+</section>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="stage" id="lbStage"></div>
+  <div class="cap" id="lbCap"></div>
+  <button class="ibtn x" id="lbX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="ibtn pv" id="lbP" aria-label="Previous"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button class="ibtn nx" id="lbN" aria-label="Next"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+</div>
+
+<!-- ============ MUSIC ============ -->
+<style>
+.music{background:radial-gradient(800px 500px at 15% 20%,rgba(241,215,154,.10),transparent 60%),var(--bg2)}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin-top:36px;align-items:start}
+.deck{background:linear-gradient(160deg,#16231f,#0c1517);border:1px solid var(--line);border-radius:24px;padding:24px;position:sticky;top:90px}
+.viz{position:relative;height:180px;border-radius:14px;background:rgba(0,0,0,.25);overflow:hidden}
+.viz canvas{position:absolute;inset:0;width:100%;height:100%}
+.now{display:flex;align-items:center;gap:16px;margin-top:20px}
+.disc{width:64px;height:64px;border-radius:50%;flex:none;background:repeating-radial-gradient(circle,#111 0 2px,#1d1d1d 2px 4px);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.disc::after{content:"";width:22px;height:22px;border-radius:50%;background:var(--music)}
+.deck.playing .disc{animation:spin 3s linear infinite}
+.now b{display:block;font-size:18px}.now small{color:var(--mute)}
+.ctrls{display:flex;align-items:center;gap:12px;margin-top:18px}
+.play{width:56px;height:56px;border-radius:50%;border:0;background:var(--music);color:#1d1606;display:grid;place-items:center;cursor:pointer;flex:none}
+.play svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.seek{flex:1;display:flex;flex-direction:column;gap:6px}
+.seek input{width:100%;accent-color:var(--music)}
+.seek small{display:flex;justify-content:space-between;color:var(--mute);font:500 12px 'JetBrains Mono',monospace}
+.tlist h3{font-size:18px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tlist+.tlist{margin-top:30px}
+.trk{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;border:1px solid transparent;cursor:pointer;width:100%;background:none;text-align:left}
+.trk:hover,.trk.on{background:rgba(255,255,255,.05);border-color:var(--line)}
+.trk .n{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(241,215,154,.12);color:var(--music)}
+.trk .t{flex:1}.trk .t b{display:block;font-weight:600}.trk .t small{color:var(--mute)}
+.trk .ext{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.trk .tools{gap:6px}
+@media(max-width:860px){.mgrid{grid-template-columns:1fr}.deck{position:static}}
+</style>
+<section class="band music" id="music" style="--c:var(--music)">
+  <div class="wrap">
+    <div class="sechead">
+      <div><span class="tag">World 03 · Music</span><h2 class="reveal">The Frequency Corner</h2><p class="lead reveal">I sing Bangla and Hindi songs. Press play on a cover — the visualiser reacts to my voice.</p></div>
+      <button class="btn owner-only" data-add="track"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add song</button>
+    </div>
+    <div class="mgrid">
+      <div class="deck" id="deck">
+        <div class="viz"><canvas id="viz"></canvas></div>
+        <div class="now"><div class="disc"></div><div><b id="nowT">Nothing playing</b><small id="nowA">Pick a cover from the list</small></div></div>
+        <div class="ctrls">
+          <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4v16l13-8z"/></svg></button>
+          <div class="seek"><input type="range" id="seekR" min="0" max="1000" value="0" aria-label="Seek"><small><span id="tCur">0:00</span><span id="tDur">0:00</span></small></div>
+        </div>
+        <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+      </div>
+      <div>
+        <div class="tlist"><h3>My covers</h3><div id="covers"></div></div>
+        <div class="tlist"><h3>On repeat while I code</h3><div id="favs"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JOURNEY ============ -->
+<style>
+.journey{background:var(--bg)}
+.tl{list-style:none;margin:40px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--code),var(--photo),var(--music))}
+.tl li{position:relative;padding:0 0 36px 48px}
+.tl li::before{content:"";position:absolute;left:4px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.tl li.step-now::before{background:var(--code);border-color:var(--code);box-shadow:0 0 0 6px rgba(255,107,74,.2)}
+.tl .when{font-weight:600;color:var(--mute);font-size:14px}
+.tl h3{font-size:20px;margin:6px 0}.tl p{margin:0;color:var(--mute);max-width:62ch}
+</style>
+<section class="band journey" id="journey">
+  <div class="wrap">
+    <h2 class="reveal">My journey so far</h2>
+    <ol class="tl">
+      <li class="reveal"><span class="when">2024 — 2025 · Completed</span><h3>1st year — Computer Science fundamentals</h3><p>University College Birmingham. Core computing theory, structured programming, web basics and the maths behind it.</p></li>
+      <li class="reveal step-now"><span class="when">2026 · Now</span><h3>2nd year — BSc (Hons) Computer Science</h3><p>Big Data, Advanced Algorithms, software design and databases — while building real apps for family, friends and my community.</p></li>
+      <li class="reveal"><span class="when">Next</span><h3>Software developer</h3><p>Graduate with honours and build software that people actually use every day.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<style>
+.contact{background:linear-gradient(180deg,var(--bg2),#05090b)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;margin-top:36px}
+.mailbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px}
+.mailbox .addr{font:600 clamp(15px,1.8vw,19px) 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.socials{display:flex;flex-wrap:wrap;gap:8px}
+form.cf{display:grid;gap:14px}
+.slist{display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);text-decoration:none;transition:background .2s,border-color .2s}
+.srow:hover{background:rgba(255,255,255,.05);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.srow .sico{width:40px;height:40px;flex:none;background:color-mix(in srgb,var(--c) 22%,transparent);border:0;color:var(--ink)}
+.srow .t{flex:1}.srow .t b{display:block;font-weight:600}.srow .t small{color:var(--mute);overflow-wrap:anywhere}
+.srow .tools{gap:6px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=number],select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:16px}
+textarea{min-height:120px;resize:vertical}
+select option{background:var(--bg2)}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr}}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;background:#05090b;padding-bottom:84px}
+footer button{background:none;border:0;color:var(--mute);cursor:pointer;text-decoration:underline;min-height:44px}
+</style>
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2 class="reveal">Let's talk.</h2>
+    <p class="lead reveal">Projects, photography, a song request, or just a hello — my inbox is open.</p>
+    <div class="cgrid">
+      <div class="mailbox reveal">
+        <span class="tag" style="--c:var(--photo)">Email</span>
+        <span class="addr" id="mailAddr">hussainmuhammadshueb8@gmail.com</span>
+        <div class="socials">
+          <button class="btn" id="copyMail"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy email</button>
+          <a class="btn" id="mailLink" href="mailto:hussainmuhammadshueb8@gmail.com">Open mail app</a>
+        </div>
+        <div class="slist" id="socials"></div>
+        <button class="btn owner-only" data-add="link" style="justify-self:start"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add social link</button>
+        <p style="margin:0;color:var(--mute);font-size:14px">Based in Birmingham, UK · from Bangladesh</p>
+      </div>
+      <form class="cf reveal" id="cform">
+        <label>Your name<input type="text" id="cfName" required autocomplete="name"></label>
+        <label>Your email<input type="email" id="cfMail" required autocomplete="email"></label>
+        <label>Message<textarea id="cfMsg" required></textarea></label>
+        <button class="btn pri" type="submit" style="justify-self:start">Write the email</button>
+        <small style="color:var(--mute)">This opens your own mail app with the message ready to send.</small>
+      </form>
+    </div>
+  </div>
+</section>
+<footer>
+  <span><button id="ownerBtn">Owner login</button></span>
+  <span>© <span id="yr"></span> Hussain Muhammad Shueb · Made with code, light and music</span>
+</footer>
+
+<!-- ============ ADMIN DOCK / MODALS / TERMINAL / TOAST ============ -->
+<style>
+.dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;display:none;gap:6px;padding:8px;border-radius:999px;background:rgba(15,28,33,.92);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.5);max-width:calc(100vw - 24px);overflow-x:auto}
+body.admin .dock{display:flex}
+.dock .btn{min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+.dock .who{display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--music);white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(3,6,8,.78);display:none;place-items:center;padding:16px;backdrop-filter:blur(6px)}
+.modal.open{display:grid}
+.sheet{width:min(560px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:14px}
+.sheet h3{font-size:22px}.sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:6px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.drop{border:1.5px dashed var(--line);border-radius:16px;padding:26px;text-align:center;cursor:pointer;color:var(--mute)}
+.drop.over{border-color:var(--photo);background:rgba(127,214,224,.06)}
+.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.prev img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.prog{font:500 13px 'JetBrains Mono',monospace;color:var(--photo)}
+@media(max-width:520px){.sheet .row{grid-template-columns:1fr}}
+.term{position:fixed;z-index:95;right:16px;bottom:16px;width:min(560px,calc(100vw - 32px));height:min(380px,70svh);background:#060a0c;border:1px solid var(--line);border-radius:16px;display:none;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.6);font:14px/1.55 'JetBrains Mono',monospace}
+.term.open{display:flex}
+.term .bar2{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px}
+.term .bar2 i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .bar2 i:nth-child(2){background:#febc2e}.term .bar2 i:nth-child(3){background:#28c840}
+.term .bar2 button{margin-left:auto;background:none;border:0;color:var(--mute);cursor:pointer;min-height:32px}
+.term .out{flex:1;overflow:auto;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .out .p{color:var(--code)}.term .out .ok{color:#5be38a}.term .out .dim{color:var(--mute)}
+.term form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.term form span{color:var(--code)}
+.term input{flex:1;background:none;border:0;outline:0;font:inherit;font-size:16px;color:var(--ink)}
+.toast{position:fixed;z-index:99;left:50%;top:18px;transform:translate(-50%,-140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;transition:transform .35s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.demo-banner{position:fixed;z-index:45;left:16px;bottom:16px;max-width:300px;background:var(--card);border:1px solid rgba(241,215,154,.4);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--mute);display:none}
+body.admin.demo .demo-banner{display:block}
+.demo-banner b{color:var(--music)}
+@media(max-width:700px){.demo-banner{display:none!important}}
+</style>
+<div class="dock" id="dock">
+  <span class="who" id="who">Owner mode</span>
+  <button class="btn" data-add="photo">+ Photos</button>
+  <button class="btn" data-add="project">+ Project</button>
+  <button class="btn" data-add="track">+ Song</button>
+  <button class="btn" data-add="link">+ Social</button>
+  <button class="btn" id="logoutBtn">Log out</button>
+</div>
+<div class="demo-banner"><b>Demo mode.</b> Uploads are saved only in this browser. Add your Supabase keys in config.js so everyone sees them.</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<div class="term" id="term" role="dialog" aria-label="Terminal">
+  <div class="bar2"><i></i><i></i><i></i><span>shueb@universe: ~</span><button id="termX" aria-label="Close terminal">close</button></div>
+  <div class="out" id="tout"></div>
+  <form id="tform"><span>❯</span><input id="tin" autocomplete="off" spellcheck="false" aria-label="Terminal command"></form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const CFG = Object.assign({supabaseUrl:"",supabaseAnonKey:"",ownerEmail:"",github:"",instagram:"",youtube:"",discord:""}, window.SHUEB_CONFIG||{});
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u=>{u=String(u||"").trim();return /^https:\/\//i.test(u)||/^data:(image|audio)\//i.test(u)||/^blob:/i.test(u)||/^\/_blob\//.test(u)?u:""};
+const ICON = {
+  edit:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  del:'<svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  ext:'<svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  play:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg>',
+  mic:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  note:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
+};
+const toast=(m)=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2800)};
+const ago=(d)=>{if(!d)return"";const s=(Date.now()-new Date(d))/1000;if(isNaN(s))return"";if(s<3600)return"just now";if(s<86400)return Math.floor(s/3600)+"h ago";const dd=Math.floor(s/86400);if(dd<30)return dd+(dd==1?" day ago":" days ago");return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- STATIC CONTENT ---------- */
+const STACK=[["HTML5","Semantic, accessible markup",3],["CSS3","Grid, flexbox, animation",3],["JavaScript","ES6+, DOM, async",3],["Git & GitHub","Branches, PRs, versioning",3],["Python","Algorithms, data, scripts",2],["Android / APK","Apps for TV boxes & phones",2],["TypeScript","Typed, scalable JS",1],["React","Component UIs",1],["Node.js","Servers, bots, CLIs",1],["Supabase","Database, auth, storage",1]];
+const LV=["","Exploring","Learning","Confident"];
+$("#stack").innerHTML=STACK.map(([n,d,l])=>`<div class="sk" title="${LV[l]}"><b>${esc(n)}</b><span>${esc(d)} · ${LV[l]}</span><div class="lv">${[1,2,3].map(i=>`<i class="${i<=l?"f":""}"></i>`).join("")}</div></div>`).join("");
+$("#yr").textContent=new Date().getFullYear();
+const SOC={
+ facebook:["Facebook","#1877f2",'<path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v4H8v7h4v-7h3l.8-4H12V8a1 1 0 0 1 1-1h2z"/>'],
+ instagram:["Instagram","#e1306c",'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>'],
+ linkedin:["LinkedIn","#0a66c2",'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>'],
+ github:["GitHub","#6e5494",'<path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.6 2.5 5.6 2.8 5.6 2.8a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.2c0 4.6 2.8 5.6 5.5 6a3 3 0 0 0-.8 2.3V21"/>'],
+ youtube:["YouTube","#ff0000",'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>'],
+ tiktok:["TikTok","#00c2c7",'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.3 4 5 4.2"/>'],
+ x:["X","#555",'<path d="M4 4l16 16M20 4 4 20"/>'],
+ discord:["Discord","#5865f2",'<path d="M8 17c-2 0-4-1-5-2 0-5 1.5-8.5 3-10 1.5-.7 3-1 3-1l.5 1h5l.5-1s1.5.3 3 1c1.5 1.5 3 5 3 10-1 1-3 2-5 2l-1-2M7 15c3 1.5 7 1.5 10 0"/><circle cx="9" cy="11.5" r="1.2"/><circle cx="15" cy="11.5" r="1.2"/>'],
+ whatsapp:["WhatsApp","#25d366",'<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>'],
+ spotify:["Spotify","#1db954",'<circle cx="12" cy="12" r="9.5"/><path d="M7 9.5c3.5-1 7-.6 10 1M7.5 12.8c3-.8 5.8-.4 8.3.9M8 16c2.3-.6 4.5-.3 6.5.7"/>'],
+ telegram:["Telegram","#229ed9",'<path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/>'],
+ website:["Website","#7fd6e0",'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.5 2.6 3.8 5.8 3.8 9.5S14.5 18.9 12 21.5c-2.5-2.6-3.8-5.8-3.8-9.5S9.5 5.1 12 2.5z"/>']
+};
+const detectSoc=u=>{u=String(u||"").toLowerCase();const m=[["facebook","facebook.com"],["facebook","fb.com"],["instagram","instagram.com"],["linkedin","linkedin.com"],["github","github.com"],["youtube","youtube.com"],["youtube","youtu.be"],["tiktok","tiktok.com"],["x","x.com"],["x","twitter.com"],["discord","discord"],["whatsapp","wa.me"],["whatsapp","whatsapp.com"],["spotify","spotify.com"],["telegram","t.me"]].find(([,d])=>u.includes(d));return m?m[0]:"website"};
+const socIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${(SOC[k]||SOC.website)[2]}</svg>`;
+
+const STATUS={building:["Building","#ff6b4a"],live:["Live","#5be38a"],planned:["Planned","#7fd6e0"],paused:["Paused","#94a6a4"]};
+const SAMPLE_PROJECTS=[
+ {title:"SHUEBYTE TV",summary:"A live-TV launcher app for my parents' Android TV box in Bangladesh — built and managed remotely from the UK.",status:"building",tags:["Android","APK","Remote"],latest_update:"Channel list and launcher screen working on the TV box.",sort:1},
+ {title:"Shueb Vision",summary:"Passport-photo maker and signature cleaner in one simple Android app.",status:"building",tags:["Android","Image processing"],latest_update:"Signature background cleaner done; passport sizes next.",sort:2},
+ {title:"Lunar Warriors SMP",summary:"A public Minecraft survival server for my Bangladeshi friends.",status:"live",tags:["Minecraft","Server admin"],latest_update:"Server online — friends are playing.",sort:3},
+ {title:"Shuebyte AI",summary:"A funny Gemini-powered adda bot for our friends' Messenger group chat.",status:"building",tags:["Gemini API","Node.js","Bot"],latest_update:"Personality and replies being tuned.",sort:4},
+ {title:"Morzad School Result System",summary:"Result management web app (PWA) for Morzad Govt. Primary School.",status:"planned",tags:["PWA","Web app"],latest_update:"Planning features with the head teacher.",sort:5},
+ {title:"Shueb's Laboratory",summary:"My Discord community for study, cybersecurity and development.",status:"live",tags:["Discord","Community"],latest_update:"Server open for members.",sort:6}
+].map((p,i)=>({...p,id:"s"+i,progress:null,link:"",repo:"",updated_at:new Date(Date.now()-(i+1)*86400000*2).toISOString()}));
+const SAMPLE_PHOTOS=[["Golden hour","Birmingham","Street","3/4","linear-gradient(160deg,#ffb36b,#c4553a 55%,#2b1a2f)"],["Canal reflections","Birmingham","City","4/3","linear-gradient(180deg,#1d3a4a,#5e8ea0 50%,#0d1f27)"],["Monsoon green","Bangladesh","Nature","1/1","radial-gradient(circle at 30% 30%,#a7d58b,#2f6b3f 60%,#12301d)"],["Neon night","Birmingham","Night","3/4","linear-gradient(200deg,#0c1030,#ff6b4a 70%,#1a0b16)"],["Village road","Bangladesh","Nature","4/3","linear-gradient(180deg,#f3e6c4,#c9a96a 45%,#4d6b2d)"],["Portrait in shade","","Portrait","4/5","radial-gradient(circle at 50% 38%,#d8b59b 0 18%,#3b2f2a 19%,#121010)"]]
+ .map(([title,location,category,ar,g],i)=>({id:"sp"+i,title,location,category,caption:"",url:"",fake:{ar,g}}));
+
+/* ---------- DATA LAYER ---------- */
+const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+let sb=null;
+const DKEY="shueb_demo_v1";
+const demoLoad=()=>{try{return JSON.parse(localStorage.getItem(DKEY))||null}catch(e){return null}};
+const demoSave=(d)=>{try{localStorage.setItem(DKEY,JSON.stringify(d));return true}catch(e){toast("Browser storage full — connect Supabase for real uploads");return false}};
+let demo = demoLoad() || {projects:SAMPLE_PROJECTS,photos:[],tracks:[],links:[]};
+if(!demo.links)demo.links=[];
+const ORDER={links:["sort",true],projects:["sort",true],photos:["created_at",false],tracks:["created_at",false]};
+const store={
+  async list(t){
+    if(LIVE){const [c,asc]=ORDER[t];const {data,error}=await sb.from(t).select("*").order(c,{ascending:asc});if(error)throw error;return data||[]}
+    return demo[t]||[];
+  },
+  async insert(t,row){
+    if(LIVE){const {data,error}=await sb.from(t).insert(row).select().single();if(error)throw error;return data}
+    const r={id:uid(),created_at:new Date().toISOString(),...row};demo[t]=[r,...(demo[t]||[])];if(t==="projects"||t==="links")demo[t].sort((a,b)=>(a.sort||0)-(b.sort||0));if(!demoSave(demo)){demo[t]=demo[t].filter(x=>x!==r);throw new Error("Storage full")}return r;
+  },
+  async update(t,id,patch){
+    if(LIVE){const {error}=await sb.from(t).update(patch).eq("id",id);if(error)throw error;return}
+    demo[t]=demo[t].map(r=>r.id===id?{...r,...patch}:r);demoSave(demo);
+  },
+  async remove(t,row){
+    if(LIVE){const {error}=await sb.from(t).delete().eq("id",row.id);if(error)throw error;if(row.path)await sb.storage.from("media").remove([row.path]);return}
+    demo[t]=demo[t].filter(r=>r.id!==row.id);demoSave(demo);
+  },
+  async upload(blob,folder,ext){
+    if(LIVE){const path=`${folder}/${Date.now()}-${uid()}.${ext}`;const {error}=await sb.storage.from("media").upload(path,blob,{contentType:blob.type,cacheControl:"31536000"});if(error)throw error;return {path,url:sb.storage.from("media").getPublicUrl(path).data.publicUrl}}
+    return {path:"",url:await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob)})};
+  }
+};
+async function shrink(file,max,q){
+  try{
+    const bmp=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    let b=await new Promise(r=>c.toBlob(r,"image/webp",q));let ext="webp";
+    if(!b||b.type!=="image/webp"){b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));ext="jpg"}
+    return {blob:b,ext,w:c.width,h:c.height};
+  }catch(e){return {blob:file,ext:(file.name.split(".").pop()||"jpg").toLowerCase(),w:null,h:null}}
+}
+
+/* ---------- STATE + RENDER ---------- */
+const S={projects:[],photos:[],tracks:[],links:[],pf:"all",phf:"All",admin:false};
+const loading=(el)=>el.innerHTML='<div class="empty"><b>Loading…</b></div>';
+async function loadAll(){
+  loading($("#projects"));
+  for(const t of ["projects","photos","tracks","links"]){
+    try{S[t]=await store.list(t)}catch(e){S[t]=[];console.warn(t,e);toast("Couldn't load "+t+" — check Supabase setup")}
+  }
+  renderAll();
+}
+function renderAll(){renderProjects();renderPhotos();renderTracks();renderLinks();
+  $("#cProjects").textContent=`${S.projects.length} project${S.projects.length==1?"":"s"} →`;
+  $("#cPhotos").textContent=S.photos.length?`${S.photos.length} photo${S.photos.length==1?"":"s"} →`:"Gallery →";
+  const cv=S.tracks.filter(t=>t.kind!=="favorite").length;$("#cTracks").textContent=cv?`${cv} cover${cv==1?"":"s"} →`:"Listen →";}
+const tools=(t,id)=>`<span class="tools owner-only"><button class="ibtn" data-edit="${t}" data-id="${esc(id)}" aria-label="Edit">${ICON.edit}</button><button class="ibtn" data-del="${t}" data-id="${esc(id)}" aria-label="Delete">${ICON.del}</button></span>`;
+
+function renderProjects(){
+  const counts={all:S.projects.length};S.projects.forEach(p=>counts[p.status]=(counts[p.status]||0)+1);
+  $("#pFilters").innerHTML=[["all","All"],...Object.entries(STATUS).map(([k,[l]])=>[k,l])].filter(([k])=>k==="all"||counts[k]).map(([k,l])=>`<button class="chip" data-pf="${k}" aria-pressed="${S.pf===k}">${l} · ${counts[k]||0}</button>`).join("");
+  const list=S.projects.filter(p=>S.pf==="all"||p.status===S.pf);
+  $("#projects").innerHTML=list.length?list.map(p=>{
+    const [sl,sc]=STATUS[p.status]||STATUS.building;const pr=Number.isFinite(+p.progress)&&p.progress!==null&&p.progress!==""?Math.max(0,Math.min(100,+p.progress)):null;
+    const link=safeUrl(p.link),repo=safeUrl(p.repo);
+    return `<article class="proj reveal in"><span class="badge" style="--b:${sc}">${sl}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
+      ${pr!==null?`<div><div class="barrow"><span>Progress</span><span>${pr}%</span></div><div class="bar"><i style="width:${pr}%"></i></div></div>`:""}
+      ${p.latest_update?`<div class="upd">${esc(p.latest_update)}<small>Updated ${esc(ago(p.updated_at))}</small></div>`:""}
+      ${(p.tags||[]).length?`<div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
+      <div class="plinks">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Open ${ICON.ext}</a>`:""}${repo?`<a class="btn" href="${esc(repo)}" target="_blank" rel="noopener">Code ${ICON.ext}</a>`:""}${tools("projects",p.id)}</div></article>`}).join("")
+    :`<div class="empty"><b>No projects here yet</b>${S.admin?"Use “Add project” to post what you're building.":"New experiments will land here soon."}</div>`;
+}
+let phView=[];
+function renderPhotos(){
+  const real=S.photos.length>0;const src=real?S.photos:SAMPLE_PHOTOS;
+  $("#phSample").hidden=real;
+  const cats=["All",...new Set(src.map(p=>p.category).filter(Boolean))];if(!cats.includes(S.phf))S.phf="All";
+  $("#phFilters").innerHTML=cats.length>2?cats.map(c=>`<button class="chip" data-phf="${esc(c)}" aria-pressed="${S.phf===c}">${esc(c)}</button>`).join(""):"";
+  phView=src.filter(p=>S.phf==="All"||p.category===S.phf);
+  $("#photos").innerHTML=phView.map((p,i)=>{const u=safeUrl(p.url);
+    const media=u?`<img src="${esc(u)}" alt="${esc(p.title||"Photo")}" loading="lazy"${p.width?` width="${+p.width}" height="${+p.height}"`:""}>`:`<div class="fake" style="--ar:${esc(p.fake?.ar||"4/3")};--g:${esc(p.fake?.g||"#222")}"></div>`;
+    return `<figure class="ph" tabindex="0" data-ph="${i}" role="button" aria-label="Open ${esc(p.title||"photo")}">${media}<figcaption><b>${esc(p.title||"Untitled")}</b><small>${esc([p.location,p.category].filter(Boolean).join(" · "))}</small></figcaption>${real?tools("photos",p.id):""}</figure>`}).join("");
+}
+function trackRow(t){const u=safeUrl(t.audio_url),l=safeUrl(t.link);
+  return `<div class="trk${cur&&cur.id===t.id?" on":""}" ${u?`data-play="${esc(t.id)}" role="button" tabindex="0"`:""}><span class="n">${t.kind==="favorite"?ICON.note:ICON.mic}</span><span class="t"><b>${esc(t.title)}</b><small>${esc([t.artist,t.note].filter(Boolean).join(" · "))}</small></span>
+   ${u?`<span class="ext">${ICON.play}Play</span>`:l?`<a class="ext" href="${esc(l)}" target="_blank" rel="noopener">Listen ${ICON.ext}</a>`:""}${tools("tracks",t.id)}</div>`}
+function renderTracks(){
+  const covers=S.tracks.filter(t=>t.kind!=="favorite"),favs=S.tracks.filter(t=>t.kind==="favorite");
+  $("#covers").innerHTML=covers.length?covers.map(trackRow).join(""):`<div class="empty"><b>Covers coming soon</b>${S.admin?"Upload an MP3 of your singing with “Add song”.":"Recordings are on their way."}</div>`;
+  $("#favs").innerHTML=favs.length?favs.map(trackRow).join(""):`<div class="empty"><b>Playlist loading…</b>${S.admin?"Add YouTube or Spotify links to songs you love.":"Favourite tracks will appear here."}</div>`;
+}
+
+function renderLinks(){
+  const ls=S.links.filter(l=>safeUrl(l.url));
+  $("#heroSoc").innerHTML=ls.map(l=>{const k=SOC[l.platform]?l.platform:detectSoc(l.url);const [name,col]=SOC[k];
+    return `<a class="sico" style="--c:${col}" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" aria-label="${esc(l.label||name)}" title="${esc(l.label||name)}">${socIcon(k)}</a>`}).join("");
+  $("#socials").innerHTML=ls.length?ls.map(l=>{const k=SOC[l.platform]?l.platform:detectSoc(l.url);const [name,col]=SOC[k];
+    return `<div class="srow" style="--c:${col}"><span class="sico">${socIcon(k)}</span><a class="t" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" style="text-decoration:none"><b>${esc(l.label||name)}</b><small>${esc(safeUrl(l.url).replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""))}</small></a>${tools("links",l.id)}</div>`}).join("")
+    :(S.admin?`<p class="note">No social links yet — add Facebook, Instagram, LinkedIn and more.</p>`:"");
+}
+
+/* ---------- PROJECT FILTER / PHOTO FILTER ---------- */
+document.addEventListener("click",e=>{
+  const pf=e.target.closest("[data-pf]");if(pf){S.pf=pf.dataset.pf;renderProjects();return}
+  const phf=e.target.closest("[data-phf]");if(phf){S.phf=phf.dataset.phf;renderPhotos();return}
+  const go=e.target.closest("[data-go]");if(go){$("#"+go.dataset.go).scrollIntoView({behavior:reduce?"auto":"smooth"});return}
+  const ed=e.target.closest("[data-edit]");if(ed){e.stopPropagation();openEditor(ed.dataset.edit,S[ed.dataset.edit].find(r=>String(r.id)===ed.dataset.id));return}
+  const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();askDelete(dl);return}
+  const add=e.target.closest("[data-add]");if(add){openEditor({project:"projects",photo:"photos",track:"tracks",link:"links"}[add.dataset.add]);return}
+  const ph=e.target.closest("[data-ph]");if(ph){openLB(+ph.dataset.ph);return}
+  const pl=e.target.closest("[data-play]");if(pl&&!e.target.closest("a")){playTrack(pl.dataset.play);return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const t=e.target;if(t.matches("[data-ph],[data-play]")){e.preventDefault();t.click()}}});
+
+async function askDelete(btn){
+  if(btn.dataset.armed!=="1"){btn.dataset.armed="1";btn.style.background="#ff6b4a";btn.setAttribute("aria-label","Click again to delete");toast("Click the bin again to delete");setTimeout(()=>{btn.dataset.armed="";btn.style.background=""},3000);return}
+  const t=btn.dataset.del,row=S[t].find(r=>String(r.id)===btn.dataset.id);if(!row)return;
+  try{await store.remove(t,row);S[t]=S[t].filter(r=>r!==row);renderAll();toast("Deleted")}catch(err){toast("Delete failed: "+(err.message||err))}
+}
+
+/* ---------- LIGHTBOX ---------- */
+let lbi=0;const lb=$("#lb");
+function openLB(i){lbi=i;showLB();lb.classList.add("open");document.body.style.overflow="hidden";$("#lbX").focus()}
+function showLB(){const p=phView[lbi];if(!p)return;const u=safeUrl(p.url);
+  $("#lbStage").innerHTML=u?`<img src="${esc(u)}" alt="${esc(p.title||"Photo")}">`:`<div class="fake" style="--ar:${esc(p.fake.ar)};--g:${esc(p.fake.g)}"></div>`;
+  $("#lbCap").innerHTML=`<b>${esc(p.title||"Untitled")}</b><br><small>${esc([p.location,p.category,p.caption].filter(Boolean).join(" · "))} · ${lbi+1} / ${phView.length}</small>`}
+const closeLB=()=>{lb.classList.remove("open");document.body.style.overflow=""};
+$("#lbX").onclick=closeLB;$("#lbP").onclick=()=>{lbi=(lbi-1+phView.length)%phView.length;showLB()};$("#lbN").onclick=()=>{lbi=(lbi+1)%phView.length;showLB()};
+lb.addEventListener("click",e=>{if(e.target===lb||e.target.id==="lbStage")closeLB()});
+let tx=null;lb.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});lb.addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d>0?$("#lbP"):$("#lbN")).click();tx=null});
+
+/* ---------- MUSIC PLAYER ---------- */
+const audio=$("#audio");let cur=null,actx=null,an=null,data=null;
+const fmt=s=>!isFinite(s)?"0:00":Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function setIcon(p){$("#playIco").innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$("#playBtn").setAttribute("aria-label",p?"Pause":"Play");$("#deck").classList.toggle("playing",p)}
+function initAudioGraph(){if(actx||an===false)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(audio);an=actx.createAnalyser();an.fftSize=256;src.connect(an);an.connect(actx.destination);data=new Uint8Array(an.frequencyBinCount)}catch(e){an=false}}
+function playTrack(id){const t=S.tracks.find(x=>String(x.id)===String(id));if(!t)return;cur=t;audio.src=safeUrl(t.audio_url);$("#nowT").textContent=t.title;$("#nowA").textContent=t.artist||"Cover by Shueb";initAudioGraph();actx&&actx.resume&&actx.resume();audio.play().catch(()=>toast("Tap play to start"));renderTracks()}
+$("#playBtn").onclick=()=>{if(!cur){const first=S.tracks.find(t=>safeUrl(t.audio_url));if(first)return playTrack(first.id);return toast("No recordings uploaded yet")}initAudioGraph();actx&&actx.resume&&actx.resume();audio.paused?audio.play().catch(()=>{}):audio.pause()};
+audio.onplay=()=>setIcon(true);audio.onpause=()=>setIcon(false);
+audio.ontimeupdate=()=>{$("#tCur").textContent=fmt(audio.currentTime);$("#tDur").textContent=fmt(audio.duration);if(audio.duration)$("#seekR").value=audio.currentTime/audio.duration*1000};
+$("#seekR").oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+audio.onended=()=>{const list=S.tracks.filter(t=>safeUrl(t.audio_url));const i=list.findIndex(t=>t.id===cur?.id);if(list[i+1])playTrack(list[i+1].id)};
+const vz=$("#viz"),vctx=vz.getContext("2d");
+function drawViz(ts){const W=vz.clientWidth,H=vz.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(vz.width!==W*dpr){vz.width=W*dpr;vz.height=H*dpr}
+  vctx.setTransform(dpr,0,0,dpr,0,0);vctx.clearRect(0,0,W,H);const n=48,bw=W/n;const live=an&&!audio.paused;if(live)an.getByteFrequencyData(data);
+  for(let i=0;i<n;i++){let v=live?data[Math.floor(i*data.length/n*0.8)]/255:(0.12+0.08*Math.sin(ts/600+i*0.45));if(!live&&!audio.paused&&an===false)v=0.3+0.25*Math.abs(Math.sin(ts/180+i));
+    const h=Math.max(3,v*H*0.9);const g=vctx.createLinearGradient(0,H-h,0,H);g.addColorStop(0,"#f1d79a");g.addColorStop(1,"#ff6b4a");vctx.fillStyle=g;vctx.fillRect(i*bw+2,(H-h)/2,bw-4,h)}
+  if(!reduce)requestAnimationFrame(drawViz)}
+requestAnimationFrame(drawViz);
+
+/* ---------- EDITORS ---------- */
+const modal=$("#modal"),sheet=$("#sheet");
+const closeModal=()=>{modal.classList.remove("open");document.body.style.overflow=""};
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+function openModal(html){sheet.innerHTML=html;modal.classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>{const f=sheet.querySelector("input,select,textarea,button");f&&f.focus()},30);sheet.querySelector("[data-close]")?.addEventListener("click",closeModal)}
+const f=(id,label,v="",type="text",extra="")=>`<label>${label}<input type="${type}" id="${id}" value="${esc(v)}" ${extra}></label>`;
+function openEditor(t,row){
+  if(!S.admin)return openLogin();
+  if(t==="projects"){const p=row||{status:"building",sort:(S.projects.length+1)};
+    openModal(`<h3>${row?"Edit":"New"} project</h3>${f("eT","Title *",p.title,"text","required")}
+    <label>Short description<textarea id="eS">${esc(p.summary)}</textarea></label>
+    <div class="row"><label>Status<select id="eSt">${Object.entries(STATUS).map(([k,[l]])=>`<option value="${k}"${p.status===k?" selected":""}>${l}</option>`).join("")}</select></label>${f("eP","Progress % (optional)",p.progress??"","number",'min="0" max="100"')}</div>
+    <label>Latest update<textarea id="eU" style="min-height:80px" placeholder="What did you finish or change?">${esc(p.latest_update)}</textarea></label>
+    ${f("eTg","Tags (comma separated)",(p.tags||[]).join(", "))}
+    <div class="row">${f("eL","Live link (https://)",p.link,"url")}${f("eR","Code link (https://)",p.repo,"url")}</div>
+    ${f("eO","Order (1 = first)",p.sort??"","number")}
+    <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="eSave">Save project</button></div>`);
+    $("#eSave").onclick=async()=>{const title=$("#eT").value.trim();if(!title)return toast("Title is required");
+      const pv=$("#eP").value.trim();
+      const r={title,summary:$("#eS").value.trim(),status:$("#eSt").value,progress:pv===""?null:Math.max(0,Math.min(100,parseInt(pv))),latest_update:$("#eU").value.trim(),tags:$("#eTg").value.split(",").map(s=>s.trim()).filter(Boolean),link:safeUrl($("#eL").value),repo:safeUrl($("#eR").value),sort:parseInt($("#eO").value)||0};
+      if(!row||r.latest_update!==(row.latest_update||"")||r.status!==row.status||r.progress!==row.progress)r.updated_at=new Date().toISOString();
+      await save("projects",row,r)};
+  }
+  if(t==="photos"&&row){openModal(`<h3>Edit photo</h3>${f("eT","Title",row.title)}<div class="row">${f("eC","Category",row.category,"text",'list="cats"')}${f("eLo","Location",row.location)}</div><datalist id="cats">${[...new Set(S.photos.map(p=>p.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist><label>Caption<textarea id="eCap" style="min-height:80px">${esc(row.caption)}</textarea></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="eSave">Save</button></div>`);
+    $("#eSave").onclick=()=>save("photos",row,{title:$("#eT").value.trim(),category:$("#eC").value.trim(),location:$("#eLo").value.trim(),caption:$("#eCap").value.trim()});}
+  if(t==="photos"&&!row)openUploader();
+  if(t==="links"){const l=row||{platform:"",sort:S.links.length+1};
+    openModal(`<h3>${row?"Edit":"Add"} social link</h3>${f("eU","Profile link (https://…) *",l.url,"url",'required placeholder="https://instagram.com/yourname"')}
+    <div class="row"><label>Platform<select id="eK"><option value="">Detect from link</option>${Object.entries(SOC).map(([k,[n]])=>`<option value="${k}"${l.platform===k?" selected":""}>${n}</option>`).join("")}</select></label>${f("eO","Order (1 = first)",l.sort??"","number")}</div>
+    ${f("eT","Label (optional)",l.label,"text",'placeholder="e.g. Instagram · @shueb"')}
+    <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="eSave">Save link</button></div>`);
+    $("#eSave").onclick=()=>{let u=$("#eU").value.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;u=u.replace(/^http:/i,"https:");if(!safeUrl(u))return toast("Paste a full link starting with https://");
+      save("links",row,{url:u,platform:$("#eK").value||detectSoc(u),label:$("#eT").value.trim(),sort:parseInt($("#eO").value)||0})};
+  }
+  if(t==="tracks"){const r0=row||{kind:"cover",artist:""};
+    openModal(`<h3>${row?"Edit":"Add"} song</h3><div class="row">${f("eT","Song title *",r0.title,"text","required")}${f("eA","Original artist",r0.artist)}</div>
+    <label>Type<select id="eK"><option value="cover"${r0.kind!=="favorite"?" selected":""}>My cover (I sing it)</option><option value="favorite"${r0.kind==="favorite"?" selected":""}>Favourite song (link)</option></select></label>
+    <label>Audio file — MP3 or WAV${row&&r0.audio_url?" (leave empty to keep current)":""}<input type="file" id="eF" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/ogg,audio/webm"></label>
+    ${f("eL","…or a link (YouTube / Spotify / SoundCloud)",r0.link,"url")}
+    ${f("eN","Short note (optional)",r0.note,"text",'placeholder="e.g. recorded at home, Dec 2026"')}
+    <p class="prog" id="eProg"></p>
+    <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="eSave">Save song</button></div>`);
+    $("#eSave").onclick=async()=>{const title=$("#eT").value.trim();if(!title)return toast("Title is required");
+      const r={title,artist:$("#eA").value.trim(),kind:$("#eK").value,link:safeUrl($("#eL").value),note:$("#eN").value.trim()};
+      const file=$("#eF").files[0];
+      if(file){if(!LIVE&&file.size>3e6)return toast("Demo mode keeps files under 3 MB — connect Supabase for full songs");
+        if(file.size>50e6)return toast("Max 50 MB per song");
+        $("#eProg").textContent="Uploading audio…";$("#eSave").disabled=true;
+        try{const ext=(file.name.split(".").pop()||"mp3").toLowerCase();const up=await store.upload(file,"audio",ext);r.audio_url=up.url;r.path=up.path}catch(err){$("#eSave").disabled=false;$("#eProg").textContent="";return toast("Upload failed: "+(err.message||err))}}
+      if(!file&&!row&&!r.link)return toast("Add an audio file or a link");
+      await save("tracks",row,r)};
+  }
+}
+async function save(t,row,r){
+  try{if(row){await store.update(t,row.id,r);Object.assign(row,r)}else{const n=await store.insert(t,r);if(LIVE)S[t].unshift(n);else S[t]=demo[t]}
+    if(LIVE&&(t==="projects"||t==="links"))S[t].sort((a,b)=>(a.sort||0)-(b.sort||0));
+    closeModal();renderAll();toast("Saved ✓")}catch(err){toast("Save failed: "+(err.message||err))}
+}
+function openUploader(){
+  const cats=[...new Set(S.photos.map(p=>p.category).filter(Boolean))];
+  openModal(`<h3>Upload photos</h3><div class="drop" id="drop" tabindex="0" role="button">Drop photos here or <u>choose files</u><br><small>JPG, PNG, WebP · resized to fit the web automatically</small></div>
+   <input type="file" id="pf" accept="image/*" multiple hidden><div class="prev" id="pv"></div>
+   <div class="row">${f("uC","Category","", "text",'list="cats" placeholder="e.g. Street, Nature, Portrait"')}${f("uL","Location","","text",'placeholder="e.g. Birmingham"')}</div>
+   <datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+   <p class="note">Titles come from the file names — you can edit each photo after upload.</p><p class="prog" id="uProg"></p>
+   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="uGo" disabled>Upload</button></div>`);
+  let files=[];const drop=$("#drop"),inp=$("#pf");
+  const setFiles=(fl)=>{files=[...fl].filter(x=>x.type.startsWith("image/"));$("#pv").innerHTML=files.map(x=>`<img src="${URL.createObjectURL(x)}" alt="">`).join("");$("#uGo").disabled=!files.length;$("#uGo").textContent=files.length?`Upload ${files.length} photo${files.length>1?"s":""}`:"Upload"};
+  drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};inp.onchange=()=>setFiles(inp.files);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");setFiles(e.dataTransfer.files)};
+  $("#uGo").onclick=async()=>{const go=$("#uGo");go.disabled=true;let ok=0;
+    for(const [i,file] of files.entries()){$("#uProg").textContent=`Uploading ${i+1} of ${files.length}…`;
+      try{const s=await shrink(file,LIVE?2000:1200,LIVE?0.86:0.72);const up=await store.upload(s.blob,"photos",s.ext);
+        const title=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").replace(/\b(IMG|DSC|PXL)\s?\d+.*/i,"").trim();
+        const n=await store.insert("photos",{title:title||"Untitled",category:$("#uC").value.trim(),location:$("#uL").value.trim(),caption:"",url:up.url,path:up.path,width:s.w,height:s.h});
+        if(LIVE)S.photos.unshift(n);else S.photos=demo.photos;ok++;
+      }catch(err){toast(`${file.name}: ${err.message||err}`);if(!LIVE)break}}
+    closeModal();renderAll();toast(`${ok} photo${ok==1?"":"s"} uploaded ✓`);$("#photography").scrollIntoView()};
+}
+
+/* ---------- AUTH ---------- */
+function setAdmin(on,email){S.admin=on;document.body.classList.toggle("admin",on);document.body.classList.toggle("demo",!LIVE);$("#who").textContent=on?(LIVE?(email||"Owner"):"Owner · demo"):"";$("#ownerBtn").textContent=on?"Log out":"Owner login";renderAll()}
+function openLogin(){
+  if(S.admin)return;
+  if(!LIVE){openModal(`<h3>Owner mode (demo)</h3><p class="note">Supabase isn't connected yet, so this unlocks editing in <b>this browser only</b> — perfect for trying things out. After you add your keys to config.js, this becomes a real password login and uploads go live for everyone.</p><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="dGo">Enter demo owner mode</button></div>`);
+    $("#dGo").onclick=()=>{closeModal();setAdmin(true);toast("Owner mode on")};return}
+  openModal(`<h3>Owner login</h3><form id="lf" style="display:grid;gap:14px">${f("lE","Email",CFG.ownerEmail,"email",'autocomplete="username" required')}${f("lP","Password","","password",'autocomplete="current-password" required')}<p class="prog" id="lMsg"></p><div class="acts"><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" type="submit">Log in</button></div></form>`);
+  $("#lf").onsubmit=async e=>{e.preventDefault();$("#lMsg").textContent="Checking…";const {data,error}=await sb.auth.signInWithPassword({email:$("#lE").value.trim(),password:$("#lP").value});
+    if(error){$("#lMsg").textContent=error.message;return}closeModal();setAdmin(true,data.user.email);toast("Welcome back, Shueb")};
+}
+async function logout(){if(LIVE)await sb.auth.signOut();setAdmin(false);toast("Logged out")}
+$("#ownerBtn").onclick=()=>S.admin?logout():openLogin();$("#logoutBtn").onclick=logout;
+
+/* ---------- TERMINAL ---------- */
+const term=$("#term"),tout=$("#tout"),tin=$("#tin");
+const say=(h)=>{tout.insertAdjacentHTML("beforeend",h+"\n");tout.scrollTop=tout.scrollHeight};
+const CMDS={
+  help:()=>say('<span class="dim">commands:</span> about · projects · photos · music · stack · contact · goto &lt;section&gt; · admin · logout · clear · exit'),
+  about:()=>say("Hussain Muhammad Shueb — CS student @ University College Birmingham.\nCoder · photographer · singer. From Bangladesh, living in the UK."),
+  projects:()=>{say(S.projects.map(p=>`<span class="ok">●</span> ${esc(p.title)} <span class="dim">[${esc((STATUS[p.status]||STATUS.building)[0])}]</span>`).join("\n")||"no projects yet");},
+  photos:()=>{say(`${S.photos.length} photo(s) in the darkroom.`);go("photography")},
+  music:()=>{say(`${S.tracks.length} track(s). Press play on a cover ♪`);go("music")},
+  stack:()=>say(STACK.map(([n,,l])=>`${n.padEnd(14)} ${"■".repeat(l)}${"□".repeat(3-l)}`).join("\n")),
+  contact:()=>say("email: "+esc(CFG.ownerEmail||"hussainmuhammadshueb8@gmail.com")),
+  admin:()=>{closeTerm();openLogin()},logout:()=>{logout();say("bye, owner.")},
+  clear:()=>tout.innerHTML="",exit:()=>closeTerm(),
+  sudo:()=>say('<span class="p">nice try.</span> only Shueb has root here.'),
+  goto:(a)=>{const id={code:"code",projects:"code",photo:"photography",photography:"photography",music:"music",journey:"journey",contact:"contact",home:"top"}[a];id?go(id):say("unknown section")}
+};
+const go=(id)=>{closeTerm();$("#"+id).scrollIntoView({behavior:reduce?"auto":"smooth"})};
+function openTerm(){term.classList.add("open");if(!tout.textContent)say('<span class="ok">shueb.dev</span> terminal — type <span class="p">help</span>');tin.focus()}
+function closeTerm(){term.classList.remove("open")}
+$("#termBtn").onclick=()=>term.classList.contains("open")?closeTerm():openTerm();$("#termX").onclick=closeTerm;
+$("#tform").onsubmit=e=>{e.preventDefault();const v=tin.value.trim();tin.value="";if(!v)return;say(`<span class="p">❯</span> ${esc(v)}`);const [c,...a]=v.toLowerCase().split(/\s+/);(CMDS[c]||(()=>say(`command not found: ${esc(c)} — try help`)))(a.join(" "))};
+document.addEventListener("keydown",e=>{const typing=/input|textarea|select/i.test(document.activeElement?.tagName||"");
+  if(e.key==="Escape"){closeTerm();closeModal();closeLB()}
+  if(lb.classList.contains("open")){if(e.key==="ArrowLeft")$("#lbP").click();if(e.key==="ArrowRight")$("#lbN").click()}
+  if(!typing&&(e.key==="/"||e.key==="`")){e.preventDefault();openTerm()}});
+
+/* ---------- CONTACT ---------- */
+const MAIL=CFG.ownerEmail||"hussainmuhammadshueb8@gmail.com";$("#mailAddr").textContent=MAIL;$("#mailLink").href="mailto:"+MAIL;
+$("#copyMail").onclick=async()=>{try{await navigator.clipboard.writeText(MAIL);toast("Email copied")}catch(e){toast(MAIL)}};
+$("#cform").onsubmit=e=>{e.preventDefault();const n=$("#cfName").value.trim(),m=$("#cfMail").value.trim(),b=$("#cfMsg").value.trim();
+  location.href=`mailto:${MAIL}?subject=${encodeURIComponent("Hello from "+n)}&body=${encodeURIComponent(b+"\n\n— "+n+" ("+m+")")}`;toast("Opening your mail app…")};
+
+/* ---------- HERO FX ---------- */
+const roles=["Coder","Photographer","Singer","Future software developer"];let ri=0;
+function typeRole(){const el=$("#role");if(reduce){el.textContent=roles.join(" · ");return}const w=roles[ri%roles.length];let i=0;
+  const step=()=>{el.textContent=w.slice(0,++i);if(i<w.length)setTimeout(step,70);else setTimeout(erase,1800)};
+  const erase=()=>{el.textContent=w.slice(0,--i);if(i>0)setTimeout(erase,35);else{ri++;setTimeout(typeRole,300)}};step()}
+typeRole();
+const clk=()=>{$("#clock").textContent="Birmingham, UK · "+new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit"})};clk();setInterval(clk,15000);
+const cv=$("#stars"),cx=cv.getContext("2d");let stars=[],mx=0,my=0;
+function sizeStars(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:Math.round(r.width*r.height/5000)},()=>({x:Math.random()*r.width,y:Math.random()*r.height,z:Math.random()*0.9+0.1,t:Math.random()*6}))}
+const ro=new ResizeObserver(sizeStars);ro.observe(cv);
+addEventListener("pointermove",e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)},{passive:true});
+function drawStars(ts){const W=cv.clientWidth,H=cv.clientHeight;cx.clearRect(0,0,W,H);
+  for(const s of stars){const x=s.x+mx*40*s.z,y=s.y+my*40*s.z,a=0.35+0.65*Math.abs(Math.sin(ts/1400+s.t));cx.fillStyle=`rgba(233,239,233,${a*s.z})`;cx.beginPath();cx.arc(x,y,s.z*1.4,0,7);cx.fill()}
+  for(let i=0;i<stars.length;i++)for(let j=i+1;j<Math.min(stars.length,i+8);j++){const a=stars[i],b=stars[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;if(d<6400&&a.z>.6&&b.z>.6){cx.strokeStyle=`rgba(127,214,224,${.14*(1-d/6400)})`;cx.beginPath();cx.moveTo(a.x+mx*40*a.z,a.y+my*40*a.z);cx.lineTo(b.x+mx*40*b.z,b.y+my*40*b.z);cx.stroke()}}
+  if(!reduce)requestAnimationFrame(drawStars)}
+requestAnimationFrame(drawStars);
+$$(".world").forEach(w=>{if(reduce)return;w.addEventListener("pointermove",e=>{const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;w.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});w.addEventListener("pointerleave",()=>w.style.transform="")});
+
+/* ---------- NAV ---------- */
+const nav=$("#nav");addEventListener("scroll",()=>nav.classList.toggle("solid",scrollY>40),{passive:true});
+$("#menuBtn").onclick=()=>{const o=$("#navlinks").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o)};
+$$("#navlinks a").forEach(a=>a.onclick=()=>$("#navlinks").classList.remove("open"));
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$("#navlinks a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id))}),{rootMargin:"-45% 0px -50% 0px"});
+$$("section[id]").forEach(s=>secIO.observe(s));
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revIO.unobserve(e.target)}}),{threshold:.12});
+$$(".reveal").forEach(el=>revIO.observe(el));
+
+/* ---------- BOOT ---------- */
+function boot(){
+  if(!LIVE){loadAll();return}
+  const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
+  s.onload=async()=>{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+    const {data}=await sb.auth.getSession();if(data.session)setAdmin(true,data.session.user.email);
+    sb.auth.onAuthStateChange((_e,ses)=>{if(!ses&&S.admin)setAdmin(false)});loadAll()};
+  s.onerror=()=>{toast("Couldn't reach Supabase — showing offline view");loadAll()};
+  document.head.appendChild(s);
+}
+boot();
+}
+</script>
+</body>
+</html>
